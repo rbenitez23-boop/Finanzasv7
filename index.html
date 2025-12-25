@@ -1,0 +1,589 @@
+!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<title>Finanzas Pro</title>
+
+<style>
+:root{
+  --bg: #0f172a;
+  --card-bg: rgba(30, 41, 59, 0.7);
+  --accent: #3b82f6;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+
+body{
+  margin:0;
+  background-color: var(--bg);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 40%);
+  color:var(--text);
+  min-height:100vh;
+  padding-bottom: 80px;
+}
+
+header{
+  padding:16px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+h1{margin:0;font-size:1.5rem; letter-spacing: -0.5px; font-weight: 700;}
+
+select,input{
+  background:var(--card-bg);
+  color:var(--text);
+  border:1px solid rgba(255,255,255,0.1);
+  padding:12px;
+  border-radius:12px;
+  width:100%;
+  margin-top:6px;
+  outline: none;
+  font-size: 1rem;
+}
+
+.container{
+  padding:20px;
+  display:none;
+  grid-template-columns:1fr;
+  gap:20px;
+  animation: fadeIn 0.3s ease-in-out;
+}
+.container.active{display:grid}
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+
+.glass-panel {
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 20px;
+}
+
+/* PERFIL */
+.profile-bar {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 5px;
+  padding: 5px 0;
+}
+.profile-pic-container {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--card-bg);
+  border: 2px solid var(--accent);
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+.profile-pic-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.profile-info h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.profile-info p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* CARDS */
+.card-carousel {
+  display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px;
+  scrollbar-width: none;
+}
+.card-carousel::-webkit-scrollbar { display: none; }
+
+.virtual-card {
+  min-width: 280px; height: 170px; border-radius: 20px; padding: 20px;
+  color: white; position: relative; display: flex; flex-direction: column;
+  justify-content: space-between; cursor: pointer; transition: all 0.2s;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+.virtual-card.active { transform: scale(1.02); border: 2px solid white; box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); }
+
+.virtual-card.visa { background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); }
+.virtual-card.mastercard { background: linear-gradient(135deg, #9a3412 0%, #ea580c 100%); }
+.virtual-card.amex { background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%); }
+
+.btn-edit-tc {
+  position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.2);
+  border: none; border-radius: 50%; width: 32px; height: 32px; color: white;
+  display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+}
+
+/* DASHBOARD */
+.hero-card {
+  background: var(--gradient-primary); border-radius: 24px; padding: 25px; color: white;
+  box-shadow: 0 15px 30px rgba(59, 130, 246, 0.25);
+}
+.hero-balance { font-size: 2.2rem; font-weight: 800; margin: 5px 0 15px 0; }
+
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.mini-card { background: var(--card-bg); padding: 15px; border-radius: 18px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
+
+.kpis{ display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+.card{ background: #1e293b; border-radius:18px; padding:16px; border: 1px solid rgba(255,255,255,0.05); }
+.card .value{font-size:1.4rem; font-weight:700; margin-top:5px;}
+
+table{width:100%;border-collapse:collapse; margin-top:10px;}
+th,td{padding:12px 8px;font-size:.85rem; border-bottom:1px solid rgba(255,255,255,0.05)}
+th{color:var(--muted);text-align:left;}
+
+.btn-delete {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border: none;
+  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* CATEGORIES VISUAL */
+.cat-row { margin-bottom: 12px; }
+.cat-info { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 0.85rem; }
+.cat-bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+.cat-bar-fill { height: 100%; background: var(--accent); border-radius: 10px; }
+
+.fab{
+  position:fixed; right:20px; bottom:25px; width:60px; height:60px; border-radius:50%;
+  font-size:30px; background: var(--gradient-primary); color:white; border:none;
+  box-shadow:0 8px 20px rgba(59,130,246,.5); z-index:100;
+}
+
+.modal{
+  position:fixed; inset:0; background:rgba(0,0,0,.85); display:none;
+  justify-content:center; align-items:center; z-index:200; backdrop-filter:blur(8px);
+}
+.modal-content{width:90%;max-width:380px; background: #1e293b; padding: 25px; border-radius: 24px;}
+
+.progress-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; margin-top: 10px; overflow: hidden; }
+.progress-fill { height: 100%; transition: width 0.5s ease; }
+
+.text-green { color: var(--success); }
+.text-red { color: var(--danger); }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Finanzas</h1>
+  <select id="perfil" style="width:auto; padding: 6px 12px;">
+    <option value="Inicio">Inicio</option>
+    <option value="Ric">Cuenta Personal</option>
+    <option value="Tarjetas">Mis Tarjetas</option>
+  </select>
+</header>
+
+<!-- SECCIÓN INICIO -->
+<div class="container active" id="inicio">
+  
+  <!-- BARRA DE PERFIL NUEVA -->
+  <div class="profile-bar" onclick="document.getElementById('profileUpload').click()">
+    <div class="profile-pic-container">
+      <img id="profileDisplay" src="https://via.placeholder.com/150" alt="perfil">
+      <input type="file" id="profileUpload" style="display:none" accept="image/*" onchange="subirFoto(event)">
+    </div>
+    <div class="profile-info">
+      <h2 id="profileNameDisplay" onclick="editarNombre(event)">Usuario Pro</h2>
+      <p>Bienvenido de nuevo</p>
+    </div>
+  </div>
+
+  <div class="hero-card">
+    <div style="opacity:0.8; font-size:0.9rem;">BALANCE TOTAL</div>
+    <div class="hero-balance" id="dashBalance">$0.00</div>
+    <div style="display:flex; gap:20px;">
+       <div><small style="opacity:0.7; display:block">Ingresos</small><strong id="dashIngresos">$0</strong></div>
+       <div><small style="opacity:0.7; display:block">Ahorro</small><strong id="dashAhorro">$0</strong></div>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="mini-card">
+      <h4 style="margin:0; color:var(--muted); font-size:0.8rem;">GASTOS</h4>
+      <div class="text-red" style="font-size:1.2rem; font-weight:700" id="dashEgresos">$0</div>
+    </div>
+    <div class="mini-card">
+      <h4 style="margin:0; color:var(--muted); font-size:0.8rem;">TARJETAS</h4>
+      <div style="font-size:1.2rem; font-weight:700" id="dashTC">$0</div>
+    </div>
+  </div>
+
+  <div class="glass-panel">
+    <h3 style="margin:0 0 15px 0; font-size:1rem;">Top Categorías (Gastos)</h3>
+    <div id="dashCategorias">
+      <!-- Se llena dinámicamente -->
+    </div>
+  </div>
+</div>
+
+<!-- SECCIÓN CUENTA PERSONAL (RIC) -->
+<div class="container" id="ric">
+  <div class="kpis">
+    <div class="card"><small>Ingresos</small><div class="value text-green" id="ingresos">$0</div></div>
+    <div class="card"><small>Egresos</small><div class="value text-red" id="egresos">$0</div></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">Movimientos Recientes</h3>
+    <table>
+      <thead><tr><th>Fecha</th><th>Cat.</th><th>Monto</th><th></th></tr></thead>
+      <tbody id="listaRic"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SECCIÓN TARJETAS -->
+<div class="container" id="tarjetas">
+  <div class="card-carousel" id="carouselTarjetas"></div>
+
+  <div class="kpis">
+    <div class="card"><small>Cargos</small><div class="value text-red" id="tcCompra">$0</div></div>
+    <div class="card"><small>Pagos</small><div class="value text-green" id="tcPago">$0</div></div>
+    <div class="card" style="grid-column: span 2;">
+      <small>Deuda Pendiente</small>
+      <div style="display:flex; justify-content:space-between; align-items: baseline;">
+        <div class="value" id="tcPendiente">$0</div>
+        <small id="tcUsoTexto" style="color:var(--muted)">0% del límite</small>
+      </div>
+      <div class="progress-bg"><div id="tcBarra" class="progress-fill" style="background:var(--warning)"></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0">Historial de Tarjeta</h3>
+    <table>
+      <thead><tr><th>Tipo</th><th>Concepto</th><th>Monto</th><th></th></tr></thead>
+      <tbody id="listaTC"></tbody>
+    </table>
+  </div>
+</div>
+
+<button class="fab" onclick="abrirModal()">+</button>
+
+<!-- MODAL MOVIMIENTOS -->
+<div class="modal" id="modalMov">
+  <div class="modal-content">
+    <h3 id="mTitle">Nuevo Registro</h3>
+    <input type="date" id="mFecha">
+    <select id="mTipo"></select>
+    <div id="mCatWrapper">
+      <select id="mCat">
+        <option>Ahorro</option><option>Comida</option><option>Carro</option>
+        <option>Diversión</option><option>Hogar</option><option>Salud</option><option>Otros</option>
+      </select>
+    </div>
+    <input id="mMotivo" placeholder="Concepto">
+    <input type="number" id="mMonto" placeholder="Monto $">
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button onclick="cerrarModales()" style="flex:1; background:#475569; color:white; border:none; padding:12px; border-radius:12px;">Cerrar</button>
+      <button onclick="guardarMov()" style="flex:1; background:var(--accent); color:white; border:none; padding:12px; border-radius:12px; font-weight:bold;">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR TARJETA -->
+<div class="modal" id="modalTC">
+  <div class="modal-content">
+    <h3>Configurar Tarjeta</h3>
+    <label>Nombre del Banco</label>
+    <input id="editTCNombre">
+    <label>Tipo de Tarjeta</label>
+    <select id="editTCTipo">
+      <option value="visa">Visa</option>
+      <option value="mastercard">Mastercard</option>
+      <option value="amex">Amex</option>
+    </select>
+    <label>Límite de Crédito</label>
+    <input type="number" id="editTCLimite">
+    <button onclick="guardarConfigTC()" style="width:100%; background:var(--accent); color:white; border:none; padding:15px; border-radius:12px; margin-top:20px; font-weight:bold;">Actualizar Tarjeta</button>
+  </div>
+</div>
+
+<script>
+// DATOS INICIALES
+const DEFAULT_DATA = {
+  profile: { name: "Usuario Pro", photo: null },
+  Ric: [
+    { fecha: "2023-10-01", tipo: "Ingreso", categoria: "Sueldo", monto: 15000, motivo: "Pago quincena" }
+  ],
+  TC_Config: [
+    { nombre: "BBVA Gold", tipo: "visa", limite: 25000, ultimos: "4582" },
+    { nombre: "Santander Pro", tipo: "mastercard", limite: 18000, ultimos: "1120" }
+  ],
+  TC_Movs: [[], []]
+};
+
+let datos = JSON.parse(localStorage.getItem("finanzas_pro_v1"));
+if(!datos) {
+    datos = DEFAULT_DATA;
+    localStorage.setItem("finanzas_pro_v1", JSON.stringify(datos));
+}
+
+let tcActual = 0;
+const perfilSel = document.getElementById("perfil");
+
+function save() { localStorage.setItem("finanzas_pro_v1", JSON.stringify(datos)); }
+
+function actualizarApp() {
+  const vista = perfilSel.value;
+  document.querySelectorAll(".container").forEach(c => c.classList.remove("active"));
+  document.getElementById(vista.toLowerCase()).classList.add("active");
+
+  if(vista === "Inicio") renderInicio();
+  if(vista === "Ric") renderRic();
+  if(vista === "Tarjetas") renderTarjetas();
+}
+
+perfilSel.onchange = actualizarApp;
+
+// --- PERFIL LOGIC ---
+function renderPerfil() {
+  if(datos.profile) {
+    document.getElementById("profileNameDisplay").textContent = datos.profile.name;
+    if(datos.profile.photo) {
+      document.getElementById("profileDisplay").src = datos.profile.photo;
+    }
+  }
+}
+
+function editarNombre(e) {
+  e.stopPropagation();
+  const nuevoNombre = prompt("¿Cuál es tu nombre de perfil?", datos.profile.name);
+  if(nuevoNombre) {
+    datos.profile.name = nuevoNombre;
+    save();
+    renderPerfil();
+  }
+}
+
+function subirFoto(event) {
+  const file = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      datos.profile.photo = e.target.result;
+      save();
+      renderPerfil();
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+// --- RENDERS ---
+function renderInicio() {
+  renderPerfil();
+  let ing = 0, egr = 0, aho = 0;
+  let cats = {};
+
+  datos.Ric.forEach(m => {
+    if(m.tipo === "Ingreso") {
+        ing += m.monto;
+    } else {
+        egr += m.monto;
+        cats[m.categoria] = (cats[m.categoria] || 0) + m.monto;
+    }
+    if(m.categoria === "Ahorro") aho += m.monto;
+  });
+
+  let deudaTotal = 0;
+  datos.TC_Movs.forEach(lista => {
+    lista.forEach(m => {
+      if(m.tipo === "Compra") deudaTotal += m.monto;
+      else deudaTotal -= m.monto;
+    });
+  });
+
+  document.getElementById("dashBalance").textContent = "$" + (ing - egr).toLocaleString();
+  document.getElementById("dashIngresos").textContent = "$" + ing.toLocaleString();
+  document.getElementById("dashEgresos").textContent = "$" + egr.toLocaleString();
+  document.getElementById("dashAhorro").textContent = "$" + aho.toLocaleString();
+  document.getElementById("dashTC").textContent = "$" + deudaTotal.toLocaleString();
+
+  const catDiv = document.getElementById("dashCategorias");
+  catDiv.innerHTML = "";
+  const sortedCats = Object.entries(cats).sort((a,b) => b[1] - a[1]);
+  
+  if(sortedCats.length === 0) {
+      catDiv.innerHTML = "<p style='color:var(--muted); font-size:0.9rem'>No hay gastos registrados aún.</p>";
+  }
+
+  sortedCats.forEach(([name, val]) => {
+    const porc = Math.min((val / (egr || 1)) * 100, 100);
+    catDiv.innerHTML += `
+      <div class="cat-row">
+        <div class="cat-info">
+          <span>${name}</span>
+          <span>$${val.toLocaleString()}</span>
+        </div>
+        <div class="cat-bar-bg">
+          <div class="cat-bar-fill" style="width: ${porc}%"></div>
+        </div>
+      </div>
+    `;
+  });
+}
+
+function renderRic() {
+  const tbody = document.getElementById("listaRic");
+  tbody.innerHTML = "";
+  let ing = 0, egr = 0;
+  
+  datos.Ric.slice().reverse().forEach((m, index) => {
+    const realIdx = datos.Ric.length - 1 - index;
+    if(m.tipo === "Ingreso") ing += m.monto; else egr += m.monto;
+    tbody.innerHTML += `<tr>
+      <td>${m.fecha.slice(5)}</td>
+      <td><span style="background:rgba(255,255,255,0.05); padding:2px 6px; border-radius:4px">${m.categoria}</span></td>
+      <td class="${m.tipo==='Ingreso'?'text-green':'text-red'}">$${m.monto.toLocaleString()}</td>
+      <td style="width:30px"><button class="btn-delete" onclick="borrarMovRic(${realIdx})">×</button></td>
+    </tr>`;
+  });
+  document.getElementById("ingresos").textContent = "$"+ing.toLocaleString();
+  document.getElementById("egresos").textContent = "$"+egr.toLocaleString();
+}
+
+function renderTarjetas() {
+  const carousel = document.getElementById("carouselTarjetas");
+  carousel.innerHTML = "";
+  datos.TC_Config.forEach((conf, i) => {
+    const card = document.createElement("div");
+    card.className = `virtual-card ${conf.tipo} ${tcActual === i ? 'active' : ''}`;
+    card.onclick = () => { tcActual = i; renderTarjetas(); };
+    card.innerHTML = `
+      <button class="btn-edit-tc" onclick="abrirEditTC(event, ${i})">✎</button>
+      <div style="font-weight:bold">${conf.tipo.toUpperCase()}</div>
+      <div style="font-size:1.2rem; letter-spacing:2px">**** **** **** ${conf.ultimos}</div>
+      <div style="display:flex; justify-content:space-between; align-items:flex-end">
+        <span>${conf.nombre}</span>
+        <small>LIM: $${conf.limite.toLocaleString()}</small>
+      </div>
+    `;
+    carousel.appendChild(card);
+  });
+
+  let compras = 0, pagos = 0;
+  const lista = document.getElementById("listaTC");
+  lista.innerHTML = "";
+  (datos.TC_Movs[tcActual] || []).slice().reverse().forEach((m, index) => {
+    const realIdx = datos.TC_Movs[tcActual].length - 1 - index;
+    if(m.tipo === "Compra") compras += m.monto; else pagos += m.monto;
+    lista.innerHTML += `<tr>
+      <td><small style="text-transform:uppercase; font-weight:bold; color:${m.tipo==='Pago'?'var(--success)':'var(--muted)'}">${m.tipo}</small><br>${m.fecha.slice(5)}</td>
+      <td>${m.motivo}</td>
+      <td class="${m.tipo==='Pago'?'text-green':''}">$${m.monto.toLocaleString()}</td>
+      <td style="width:30px"><button class="btn-delete" onclick="borrarMovTC(${realIdx})">×</button></td>
+    </tr>`;
+  });
+
+  const deuda = compras - pagos;
+  const limite = datos.TC_Config[tcActual].limite;
+  const porc = Math.min((deuda / (limite || 1)) * 100, 100);
+  document.getElementById("tcCompra").textContent = "$"+compras.toLocaleString();
+  document.getElementById("tcPago").textContent = "$"+pagos.toLocaleString();
+  document.getElementById("tcPendiente").textContent = "$"+deuda.toLocaleString();
+  document.getElementById("tcBarra").style.width = porc + "%";
+  document.getElementById("tcUsoTexto").textContent = Math.round(porc) + "% del límite";
+}
+
+// MODALES & ACCIONES
+function abrirModal() {
+  const v = perfilSel.value;
+  document.getElementById("mFecha").valueAsDate = new Date();
+  const tSel = document.getElementById("mTipo");
+  if(v === "Tarjetas") {
+    document.getElementById("mTitle").textContent = "Gasto/Pago Tarjeta";
+    tSel.innerHTML = '<option>Compra</option><option>Pago</option>';
+    document.getElementById("mCatWrapper").classList.add("hidden");
+  } else {
+    document.getElementById("mTitle").textContent = "Nuevo Movimiento";
+    tSel.innerHTML = '<option>Ingreso</option><option>Egreso</option>';
+    document.getElementById("mCatWrapper").classList.remove("hidden");
+  }
+  document.getElementById("modalMov").style.display = "flex";
+}
+
+function abrirEditTC(e, i) {
+  e.stopPropagation();
+  tcActual = i;
+  const conf = datos.TC_Config[i];
+  document.getElementById("editTCNombre").value = conf.nombre;
+  document.getElementById("editTCTipo").value = conf.tipo;
+  document.getElementById("editTCLimite").value = conf.limite;
+  document.getElementById("modalTC").style.display = "flex";
+}
+
+function cerrarModales() {
+  document.querySelectorAll(".modal").forEach(m => m.style.display = "none");
+}
+
+function guardarMov() {
+  const montoInput = document.getElementById("mMonto");
+  const monto = +montoInput.value;
+  if(!monto) return;
+  const mov = {
+    fecha: document.getElementById("mFecha").value,
+    tipo: document.getElementById("mTipo").value,
+    motivo: document.getElementById("mMotivo").value || "Sin concepto",
+    monto: monto
+  };
+  if(perfilSel.value === "Ric") {
+    mov.categoria = document.getElementById("mCat").value;
+    datos.Ric.push(mov);
+  } else {
+    datos.TC_Movs[tcActual].push(mov);
+  }
+  save(); cerrarModales();
+  montoInput.value = ""; document.getElementById("mMotivo").value = "";
+  actualizarApp();
+}
+
+function guardarConfigTC() {
+  const c = datos.TC_Config[tcActual];
+  c.nombre = document.getElementById("editTCNombre").value;
+  c.tipo = document.getElementById("editTCTipo").value;
+  c.limite = +document.getElementById("editTCLimite").value;
+  save(); cerrarModales(); actualizarApp();
+}
+
+function borrarMovRic(idx) {
+  if(confirm("¿Eliminar este movimiento?")) { datos.Ric.splice(idx, 1); save(); renderRic(); }
+}
+
+function borrarMovTC(idx) {
+  if(confirm("¿Eliminar este registro?")) { datos.TC_Movs[tcActual].splice(idx, 1); save(); renderTarjetas(); }
+}
+
+window.onload = actualizarApp;
+</script>
+</body>
+</html>
